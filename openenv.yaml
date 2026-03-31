@@ -1,0 +1,85 @@
+name: CustomerSupportTriage-v1
+version: "1.0.0"
+description: >
+  A real-world OpenEnv environment where an AI agent triages customer support
+  tickets by classifying priority, routing to the correct department, and
+  drafting an appropriate initial response.
+
+tags:
+  - openenv
+  - customer-support
+  - nlp
+  - triage
+  - real-world
+
+author: openenv-submission
+license: MIT
+
+# OpenEnv spec fields
+observation_space:
+  type: object
+  description: A customer support ticket with metadata
+  properties:
+    ticket_id: { type: string }
+    subject: { type: string }
+    body: { type: string }
+    sender_email: { type: string }
+    timestamp: { type: string, format: date-time }
+    task_id: { type: string }
+    step_count: { type: integer }
+    history: { type: array }
+    context: { type: object }
+
+action_space:
+  type: object
+  description: Triage decision for the ticket
+  properties:
+    priority:
+      type: string
+      enum: [urgent, high, medium, low]
+    department:
+      type: string
+      enum: [billing, technical, general, returns, escalation]
+    response_draft:
+      type: string
+      description: A professional reply to send to the customer
+    reasoning:
+      type: string
+      description: Explanation of the triage decision
+  required:
+    - priority
+    - department
+
+reward:
+  type: float
+  range: [0.0, 1.0]
+  description: >
+    Graded score across priority accuracy, department routing, and response
+    quality. Partial credit is awarded at each component level.
+
+tasks:
+  - id: task_1
+    name: Priority Classification
+    difficulty: easy
+    description: Classify the priority of a support ticket (urgent/high/medium/low).
+
+  - id: task_2
+    name: Priority and Department Routing
+    difficulty: medium
+    description: Classify priority and route to the correct department.
+
+  - id: task_3
+    name: Full Triage with Response
+    difficulty: hard
+    description: Classify priority, route department, and draft a quality response.
+
+endpoints:
+  reset: POST /reset
+  step: POST /step
+  state: GET /state
+  tasks: GET /tasks
+  grader: POST /grader
+  baseline: POST /baseline
+  health: GET /
+
+max_steps_per_episode: 1
